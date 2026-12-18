@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - SecureChatPKI{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-semibold mb-1">Secure Messages</h1>
+    <p class="page-subtitle mb-0">Send encrypted messages and decrypt received ciphertext when ready.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <form method="post" action="{{ url_for('dashboard.reissue_certificate') }}">
+      <button class="btn btn-soft" type="submit">Refresh identity</button>
+    </form>
+    <form method="post" action="{{ url_for('dashboard.revoke_certificate') }}">
+      <button class="btn btn-ghost-danger" type="submit">Revoke</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <section class="panel h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <h2 class="h5 fw-semibold">Identity</h2>
+        <span class="status-pill {{ 'ok' if cert_ok else 'bad' }}">{{ 'verified' if cert_ok else 'blocked' }}</span>
+      </div>
+      <p class="muted-copy">{{ cert_status }}</p>
+      {% if certificate %}
+        <details class="mt-3">
+          <summary>Identity details</summary>
+          <dl class="small-detail">
+            <dt>Subject</dt><dd>{{ certificate.subject }}</dd>
+            <dt>Expires</dt><dd>{{ certificate.valid_until.strftime("%Y-%m-%d %H:%M") }}</dd>
+            <dt>Fingerprint</dt><dd class="text-break">{{ certificate.fingerprint_sha256[:32] }}...</dd>
+          </dl>
+        </details>
+      {% endif %}
+    </section>
+  </div>
+  <div class="col-lg-7">
+    <section class="panel h-100">
+      <h2 class="h5 fw-semibold">Delivery Process</h2>
+      <div class="process-flow">
+        <div class="process-step">
+          <span>1</span>
+          <strong>Encrypt</strong>
+          <small>AES-256 protects the message body.</small>
+        </div>
+        <div class="process-step">
+          <span>2</span>
+          <strong>Sign</strong>
+          <small>RSA proves the sender identity.</small>
+        </div>
+        <div class="process-step">
+          <span>3</span>
+          <strong>Hash</strong>
+          <small>SHA-256 checks integrity.</small>
+        </div>
+      </div>
+      <details class="mt-3">
+        <summary>View public key</summary>
+        <pre class="key-block mt-2">{{ current_user.public_key_pem }}</pre>
+      </details>
+    </section>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <section class="panel">
+      <h2 class="h5 fw-semibold mb-3">New Message</h2>
+      <form method="post" action="{{ url_for('dashboard.send_message') }}">
+        <label class="form-label" for="recipient_id">Recipient</label>
+        <select class="form-select mb-3" id="recipient_id" name="recipient_id" required>
+          <option value="">Choose user</option>
+          {% for user in users %}
+            <option value="{{ user.id }}">{{ user.username }} - {{ user.email }}</option>
+          {% endfor %}
+        </select>
+        <label class="form-label" for="message">Message</label>
+        <textarea class="form-control mb-3" id="message" name="message" rows="5" required></textarea>
+        <button class="btn btn-primary w-100" type="submit">Send encrypted</button>
+      </form>
+      <div class="mini-process mt-3">
+        <span>Encrypt</span>
+        <span>Sign</span>
+        <span>Hash</span>
+        <span>Deliver</span>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-7">
+    <section class="panel">
+      <h2 class="h5 fw-semibold mb-3">Encrypted Inbox</h2>
+      {% if messages %}
+        <div class="message-stack">
+          {% for message, decrypted in messages %}
+            <article class="message-item">
+              <div class="d-flex justify-content-between gap-2">
+                <strong>{{ message.sender.username }} to {{ message.recipient.username }}</strong>
+                <span class="muted-copy small">{{ message.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+              </div>
+              <div class="message-state mt-3">Ciphertext received</div>
+              <div class="ciphertext text-break mt-3">{{ message.ciphertext_b64 }}</div>
+              <div class="crypto-status mt-2">
+                <span>Encrypted</span>
+                <span>Signed</span>
+                <span>Hashed</span>
+              </div>
+              <details class="decrypt-panel mt-3">
+                <summary>Decrypt message</summary>
+                <div class="decrypt-flow mt-3">
+                  <span>Verify signature</span>
+                  <span>Check hash</span>
+                  <span>Decrypt plaintext</span>
+                </div>
+                <div class="plain-box mt-3">{{ decrypted.plaintext }}</div>
+                <div class="verification-grid mt-3">
+                  <span class="{{ 'verify-ok' if decrypted.integrity_ok else 'verify-bad' }}">Hash: {{ 'OK' if decrypted.integrity_ok else 'FAILED' }}</span>
+                  <span class="{{ 'verify-ok' if decrypted.signature_ok else 'verify-bad' }}">Signature: {{ 'OK' if decrypted.signature_ok else 'FAILED' }}</span>
+                </div>
+              </details>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-secondary mb-0">No messages yet. Create another account and send a test message.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<section class="panel mt-3 compact-section">
+  <details>
+    <summary>Recent activity</summary>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Time</th><th>Severity</th><th>Event</th><th>Description</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td>{{ log.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td><span class="log-severity">{{ log.severity }}</span></td>
+            <td>{{ log.event_type }}</td>
+            <td>{{ log.description }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  </details>
+</section>
+{% endblock %}

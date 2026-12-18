@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Security Tests - SecureChatPKI{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h1 class="h2 fw-semibold">Security Tests</h1>
+  <p class="page-subtitle mb-0">Check how the app responds to suspicious message and identity conditions.</p>
+</div>
+
+<div class="attack-grid mb-4">
+  <form class="panel attack-card" method="post" action="{{ url_for('attack.tamper_message') }}">
+    <h2 class="h5 fw-semibold">Tampered Message</h2>
+    <p class="muted-copy">Changes encrypted text and verifies it is rejected.</p>
+    <button class="btn btn-ghost-danger" type="submit">Run test</button>
+  </form>
+  <form class="panel attack-card" method="post" action="{{ url_for('attack.invalid_signature') }}">
+    <h2 class="h5 fw-semibold">Invalid Signature</h2>
+    <p class="muted-copy">Replaces the sender proof and checks verification.</p>
+    <button class="btn btn-ghost-danger" type="submit">Run test</button>
+  </form>
+  <form class="panel attack-card" method="post" action="{{ url_for('attack.expired_certificate') }}">
+    <h2 class="h5 fw-semibold">Expired Certificate</h2>
+    <p class="muted-copy">Checks whether an old identity certificate is blocked.</p>
+    <button class="btn btn-ghost-danger" type="submit">Run test</button>
+  </form>
+  <form class="panel attack-card" method="post" action="{{ url_for('attack.revoked_certificate') }}">
+    <h2 class="h5 fw-semibold">Revoked Certificate</h2>
+    <p class="muted-copy">Checks whether a revoked identity is blocked.</p>
+    <button class="btn btn-ghost-danger" type="submit">Run test</button>
+  </form>
+  <form class="panel attack-card" method="post" action="{{ url_for('attack.replay_attack') }}">
+    <h2 class="h5 fw-semibold">Replay Prevention</h2>
+    <p class="muted-copy">Checks whether duplicate message delivery is prevented.</p>
+    <button class="btn btn-ghost-danger" type="submit">Run test</button>
+  </form>
+</div>
+
+<section class="panel">
+  <h2 class="h5 fw-semibold mb-3">Recent Security Events</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Time</th><th>Severity</th><th>Event</th><th>Description</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td>{{ log.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td><span class="log-severity">{{ log.severity }}</span></td>
+            <td>{{ log.event_type }}</td>
+            <td>{{ log.description }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

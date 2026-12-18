@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Records - SecureChatPKI{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-semibold mb-1">Records</h1>
+    <p class="page-subtitle mb-0">Read-only storage view for registered users and secure message activity.</p>
+  </div>
+  <span class="database-path">database/securechatpki.sqlite3</span>
+</div>
+
+<section class="panel mb-3">
+  <h2 class="h5 fw-semibold mb-3">Users</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Password Hash</th>
+          <th>Public Key</th>
+          <th>Created</th>
+          <th>Last Login</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td><code>{{ user.password_hash[:24] }}...</code></td>
+            <td>{{ "Stored" if user.public_key_pem else "Missing" }}</td>
+            <td>{{ user.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td>{{ user.last_login_at.strftime("%Y-%m-%d %H:%M") if user.last_login_at else "-" }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-secondary">No users have registered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel mb-3">
+  <h2 class="h5 fw-semibold mb-3">Certificates</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User ID</th>
+          <th>Serial</th>
+          <th>Subject</th>
+          <th>Status</th>
+          <th>Valid Until</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cert in certificates %}
+          <tr>
+            <td>{{ cert.id }}</td>
+            <td>{{ cert.user_id }}</td>
+            <td class="text-break">{{ cert.serial_number }}</td>
+            <td class="text-break">{{ cert.subject }}</td>
+            <td>
+              {% if cert.is_revoked %}
+                <span class="status-pill bad">revoked</span>
+              {% elif cert.is_expired %}
+                <span class="status-pill bad">expired</span>
+              {% else %}
+                <span class="status-pill ok">valid</span>
+              {% endif %}
+            </td>
+            <td>{{ cert.valid_until.strftime("%Y-%m-%d %H:%M") }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-secondary">No certificates have been issued yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel mb-3">
+  <h2 class="h5 fw-semibold mb-3">Messages</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Sender</th>
+          <th>Recipient</th>
+          <th>Message UUID</th>
+          <th>Ciphertext</th>
+          <th>SHA-256</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for message in messages %}
+          <tr>
+            <td>{{ message.id }}</td>
+            <td>{{ message.sender_id }}</td>
+            <td>{{ message.recipient_id }}</td>
+            <td><code>{{ message.message_uuid }}</code></td>
+            <td><code>{{ message.ciphertext_b64[:36] }}...</code></td>
+            <td><code>{{ message.plaintext_sha256[:24] }}...</code></td>
+            <td>{{ message.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-secondary">No messages have been sent yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="h5 fw-semibold mb-3">Security Logs</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User ID</th>
+          <th>Event</th>
+          <th>Severity</th>
+          <th>Description</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td>{{ log.id }}</td>
+            <td>{{ log.user_id or "-" }}</td>
+            <td>{{ log.event_type }}</td>
+            <td><span class="log-severity">{{ log.severity }}</span></td>
+            <td>{{ log.description }}</td>
+            <td>{{ log.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-secondary">No security events have been recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

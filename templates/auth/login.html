@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Log in - SecureChatPKI{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <form class="auth-card" method="post">
+    <h1 class="h3 fw-semibold mb-1">Log in</h1>
+    <p class="text-secondary mb-4">Access your secure messaging dashboard.</p>
+    <label class="form-label" for="username">Username</label>
+    <input class="form-control mb-3" id="username" name="username" autocomplete="username" required>
+    <label class="form-label" for="password">Password</label>
+    <input class="form-control mb-4" id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn btn-primary w-100" type="submit">Log in</button>
+    <p class="text-center text-secondary mt-3 mb-0">
+      New here? <a href="{{ url_for('auth.register') }}">Create an account</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

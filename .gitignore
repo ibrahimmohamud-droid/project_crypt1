@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+certificates/*.pem
+logs/*.log
+.env
+.pytest_cache/
+.coverage
+instance/
+*.log
+.idea/
+.vscode/

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="An educational PKI-backed secure messaging platform that makes encryption, signatures, certificates, and attack detection visible.">
+    <meta name="theme-color" content="#08110f">
+    <title>{% block title %}SecureChatPKI{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet">
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg app-nav">
+      <div class="container">
+        <a class="navbar-brand" href="{{ url_for('index') }}">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>SecureChat<span class="brand-accent">PKI</span></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+            {% if current_user %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard.dashboard') }}">Messages</a></li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Tools</a>
+                <ul class="dropdown-menu dropdown-menu-dark">
+                  <li><a class="dropdown-item" href="{{ url_for('db_viewer.database_view') }}">Records</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('attack.attacks') }}">Security Tests</a></li>
+                </ul>
+              </li>
+              <li class="nav-item"><span class="nav-user">{{ current_user.username }}</span></li>
+              <li class="nav-item"><a class="btn btn-sm btn-outline-light" href="{{ url_for('auth.logout') }}">Log out</a></li>
+            {% else %}
+              <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Log in</a></li>
+              <li class="nav-item"><a class="btn btn-sm btn-primary" href="{{ url_for('auth.register') }}">Register</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer">
+      <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+        <span>SecureChatPKI &middot; Cryptography made visible</span>
+        <span>Built for education and security research</span>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

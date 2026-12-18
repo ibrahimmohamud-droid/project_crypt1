@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}SecureChatPKI{% endblock %}
+{% block content %}
+<section class="hero-panel">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-6">
+      <div class="hero-kicker"><span></span> Educational cryptography platform</div>
+      <h1 class="hero-title mb-3">See what makes a message <span>secure.</span></h1>
+      <p class="hero-copy mb-4">
+        SecureChatPKI is a hands-on secure messaging simulator that shows how
+        certificates, encryption, digital signatures, and attack detection work together.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary btn-lg px-4" href="{{ url_for('auth.register') }}">Start exploring</a>
+        <a class="btn btn-outline-light btn-lg px-4" href="#how-it-works">How it works</a>
+      </div>
+      <div class="trust-row" aria-label="Key technologies">
+        <span>AES-256-GCM</span><span>RSA-OAEP</span><span>RSA-PSS</span><span>X.509</span>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="product-preview">
+        <div class="preview-header">
+          <span class="preview-dot"></span>
+          <span class="preview-dot"></span>
+          <span class="preview-dot"></span>
+          <small>live security trace</small>
+        </div>
+        <div class="preview-body">
+          <div class="preview-row">
+            <span>Identity</span>
+            <strong>Verified</strong>
+          </div>
+          <div class="preview-row">
+            <span>Conversation</span>
+            <strong>Encrypted</strong>
+          </div>
+          <div class="preview-message received">Certificate validated before delivery.</div>
+          <div class="preview-message sent">Message encrypted and signed.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-block" id="how-it-works">
+  <div class="section-heading">
+    <p class="eyebrow">Inside every message</p>
+    <h2>Security you can inspect, not just trust.</h2>
+    <p>Follow the complete cryptographic journey—from verified identity to protected delivery.</p>
+  </div>
+  <div class="feature-grid">
+    <article class="feature-card">
+      <span class="feature-number">01</span>
+      <h3>Verify identity</h3>
+      <p>A local Certificate Authority issues X.509 certificates that bind each user to a public key.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-number">02</span>
+      <h3>Encrypt and sign</h3>
+      <p>AES protects the message while RSA wraps the key and authenticates the sender.</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-number">03</span>
+      <h3>Detect attacks</h3>
+      <p>Explore tampering, replay attempts, invalid signatures, and revoked or expired certificates.</p>
+    </article>
+  </div>
+</section>
+
+<section class="cta-panel">
+  <div>
+    <p class="eyebrow">Ready to test the flow?</p>
+    <h2>Create two accounts and exchange your first protected message.</h2>
+  </div>
+  <a class="btn btn-light btn-lg" href="{{ url_for('auth.register') }}">Create an account</a>
+</section>
+{% endblock %}

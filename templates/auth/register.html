@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Register - SecureChatPKI{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <form class="auth-card" method="post">
+    <h1 class="h3 fw-semibold mb-1">Create account</h1>
+    <p class="text-secondary mb-4">Registration also creates your RSA key pair and X.509 certificate.</p>
+    <label class="form-label" for="username">Username</label>
+    <input class="form-control mb-3" id="username" name="username" autocomplete="username" required>
+    <label class="form-label" for="email">Email</label>
+    <input class="form-control mb-3" id="email" name="email" type="email" autocomplete="email" required>
+    <label class="form-label" for="password">Password</label>
+    <input class="form-control mb-4" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+    <button class="btn btn-primary w-100" type="submit">Generate secure identity</button>
+    <p class="text-center text-secondary mt-3 mb-0">
+      Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>
+    </p>
+  </form>
+</div>
+{% endblock %}
